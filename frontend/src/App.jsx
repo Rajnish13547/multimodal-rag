@@ -19,7 +19,7 @@ export default function App() {
   const [attachment, setAttachment] = useState(null);
   const [sending, setSending] = useState(false);
   const [slow, setSlow] = useState(false);
-  const [showAbout, setShowAbout] = useState(false);
+  const [helpTab, setHelpTab] = useState(null); // null | "use" | "how"
   const uploadRef = useRef(null);
   const attachRef = useRef(null);
   const endRef = useRef(null);
@@ -143,7 +143,10 @@ export default function App() {
           </div>
         </div>
         <nav className="topbar-actions">
-          <button className="btn ghost" onClick={() => setShowAbout(true)}>
+          <button className="btn ghost" onClick={() => setHelpTab("use")}>
+            <HelpIcon /> How to use
+          </button>
+          <button className="btn ghost hide-sm" onClick={() => setHelpTab("how")}>
             How it works
           </button>
           <a className="btn ghost" href={GITHUB_URL} target="_blank" rel="noreferrer">
@@ -220,7 +223,7 @@ export default function App() {
                 {kind === "image" ? (
                   <div className="thumb-grid">
                     {list.map((f) => (
-                      <a key={f.file_id} href={f.url} target="_blank" rel="noreferrer" title={f.filename}>
+                      <a key={f.file_id} href={f.url} target="_blank" rel="noreferrer" title={f.caption ? `${f.filename}\n\n${f.caption}` : f.filename}>
                         <img src={f.url} alt={f.filename} loading="lazy" />
                       </a>
                     ))}
@@ -247,7 +250,7 @@ export default function App() {
 
         <main className="chat">
           <div className="messages">
-            {messages.length === 0 && <Welcome onExample={(q) => send(q, null)} />}
+            {messages.length === 0 && <Welcome onExample={(q) => send(q, null)} onHelp={() => setHelpTab("use")} />}
             {messages.map((m, i) => (
               <Message key={i} m={m} />
             ))}
@@ -294,12 +297,12 @@ export default function App() {
         </main>
       </div>
 
-      {showAbout && <About onClose={() => setShowAbout(false)} />}
+      {helpTab && <Help tab={helpTab} setTab={setHelpTab} onClose={() => setHelpTab(null)} />}
     </div>
   );
 }
 
-function Welcome({ onExample }) {
+function Welcome({ onExample, onHelp }) {
   return (
     <div className="welcome">
       <h2>Ask your files anything</h2>
@@ -341,12 +344,20 @@ function Welcome({ onExample }) {
         ))}
       </div>
 
-      <p className="stack muted">Gemini embeddings · Claude answers · MongoDB Atlas Vector Search · AWS S3</p>
+      <p className="muted">
+        New here?{" "}
+        <button className="link inline" onClick={onHelp}>
+          Read how to use it
+        </button>{" "}
+        for tips on getting good results.
+      </p>
+
+      <p className="stack muted">Gemini embeddings · Claude answers and captions · MongoDB Atlas Vector Search · AWS S3</p>
     </div>
   );
 }
 
-function About({ onClose }) {
+function Help({ tab, setTab, onClose }) {
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -355,39 +366,29 @@ function About({ onClose }) {
 
   return (
     <div className="overlay" onClick={onClose}>
-      <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="about-title" onClick={(e) => e.stopPropagation()}>
+      <div className="dialog" role="dialog" aria-modal="true" aria-label="Help" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-head">
-          <h2 id="about-title">How it works</h2>
+          <div className="tabs" role="tablist">
+            {[
+              ["use", "How to use"],
+              ["how", "How it works"],
+            ].map(([id, label]) => (
+              <button
+                key={id}
+                role="tab"
+                aria-selected={tab === id}
+                className={`tab ${tab === id ? "active" : ""}`}
+                onClick={() => setTab(id)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <button className="chip-x" onClick={onClose} aria-label="Close">
             ×
           </button>
         </div>
-        <ol className="how">
-          <li>
-            <strong>Upload.</strong> The file is checked against the limits, saved to AWS S3, and turned into an embedding
-            (a list of 768 numbers that captures its meaning) with Google's <code>gemini-embedding-2</code>. Text and
-            PDFs are split into ~500-word chunks first; images, audio and video are embedded directly.
-          </li>
-          <li>
-            <strong>Store.</strong> Embeddings go into MongoDB Atlas with a vector search index (cosine similarity).
-          </li>
-          <li>
-            <strong>Search.</strong> Your question, or attached file, is embedded the same way. Atlas finds the closest
-            items, and a score cutoff drops anything unrelated.
-          </li>
-          <li>
-            <strong>Answer.</strong> Claude (<code>claude-haiku-5-5</code>) writes an answer using only the matching text
-            and cites it as [1], [2]. Matching media is shown alongside.
-          </li>
-        </ol>
-        <h3>Limits</h3>
-        <ul className="limits-list">
-          {Object.values(LIMITS).map((l) => (
-            <li key={l.label}>{l.label}</li>
-          ))}
-          <li>Up to {MAX_FILES_PER_TYPE} files of each type</li>
-          <li>Files are public and deleted after 7 days</li>
-        </ul>
+        {tab === "use" ? <HowToUse /> : <HowItWorks />}
         <p className="muted">
           Source code:{" "}
           <a href={GITHUB_URL} target="_blank" rel="noreferrer">
@@ -396,6 +397,92 @@ function About({ onClose }) {
         </p>
       </div>
     </div>
+  );
+}
+
+function HowToUse() {
+  return (
+    <div className="guide">
+      <section>
+        <h3>1. Add your files</h3>
+        <p>
+          Click <b>Upload files</b> in the left panel, or drag files onto it. You can add several at once. Each file takes
+          a few seconds to index, then shows up under <b>Your library</b>. Check the <b>Limits</b> panel for allowed
+          types and sizes; files over a limit are rejected with a message saying why.
+        </p>
+      </section>
+      <section>
+        <h3>2. Ask a question</h3>
+        <p>Type in the box at the bottom and press Send. You get:</p>
+        <ul>
+          <li>
+            <b>An answer</b> written from your text files and PDFs, with sources marked [1], [2] and page numbers.
+          </li>
+          <li>
+            <b>Matching media</b>: images, audio players and videos related to your question.
+          </li>
+          <li>
+            <b>A match score</b> on each result. Only items that clearly relate to your question are shown.
+          </li>
+        </ul>
+      </section>
+      <section>
+        <h3>3. Find similar items</h3>
+        <p>
+          Click the 📎 button, pick a photo, audio clip, video or document, and press Send. You get the most similar
+          items in your library. You can add a question too. The attached file is only used for this search; it isn't
+          saved.
+        </p>
+      </section>
+      <section>
+        <h3>Tips for better results</h3>
+        <ul>
+          <li>
+            Describe what's <i>in</i> the file, not its name: “a lamp that is switched on” works, “IMG_2026.jpg” doesn't.
+          </li>
+          <li>
+            Images are captioned automatically, so you can search for details you can see in them, including text in
+            the photo. Hover a thumbnail to see its caption.
+          </li>
+          <li>Short, specific questions work best. “Cats” or “a cup of coffee” beats a long sentence.</li>
+          <li>“No matching items” means nothing in your library is close enough. Try other words, or upload more.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>Good to know</h3>
+        <ul>
+          <li>Uploaded files are public and deleted automatically after 7 days. Don't upload anything private.</li>
+          <li>The server sleeps when idle, so the first request can take up to a minute.</li>
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+function HowItWorks() {
+  return (
+    <ol className="how">
+      <li>
+        <strong>Upload.</strong> The file is checked against the limits, saved to AWS S3, and turned into an embedding (a
+        list of 768 numbers that captures its meaning) with Google's <code>gemini-embedding-2</code>. Text and PDFs are
+        split into ~500-word chunks first; images, audio and video are embedded directly.
+      </li>
+      <li>
+        <strong>Caption.</strong> Images are also described by Claude (<code>claude-haiku-5-5</code>), and the caption
+        is embedded as text, so descriptive questions find them too.
+      </li>
+      <li>
+        <strong>Store.</strong> Embeddings go into MongoDB Atlas with a vector search index (cosine similarity).
+      </li>
+      <li>
+        <strong>Search.</strong> Your question, or attached file, is embedded the same way. Atlas finds the closest
+        items, and a cutoff drops anything that doesn't score clearly above that item's usual level.
+      </li>
+      <li>
+        <strong>Answer.</strong> Claude writes an answer using only the matching text and cites it as [1], [2].
+        Matching media is shown alongside.
+      </li>
+    </ol>
   );
 }
 
@@ -511,6 +598,7 @@ function MediaHit({ h }) {
         <span title={h.filename}>{h.filename}</span>
         <Score s={h.score} />
       </figcaption>
+      {h.caption && <p className="media-caption">{h.caption}</p>}
     </figure>
   );
 }
@@ -545,5 +633,12 @@ const UploadIcon = () => (
 const PaperclipIcon = () => (
   <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <path d="M21 11.5l-8.6 8.6a5 5 0 01-7.1-7.1l8.6-8.6a3.5 3.5 0 015 5l-8.6 8.6a2 2 0 01-2.8-2.8l7.9-7.9" />
+  </svg>
+);
+
+const HelpIcon = () => (
+  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="9" />
+    <path d="M9.5 9.5a2.5 2.5 0 014.6 1.3c0 1.7-2.1 2.2-2.1 3.7M12 17.5h.01" />
   </svg>
 );

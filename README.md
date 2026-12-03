@@ -11,7 +11,7 @@ Upload text, PDFs, images, audio and video, then chat with them. Ask a question,
 | Frontend | React (Vite) |
 | Backend | Python, FastAPI |
 | Embeddings | Gemini `gemini-embedding-2`, 768 dimensions |
-| Chat answers | Anthropic Claude (`claude-haiku-5-5`) |
+| Chat answers and image captions | Anthropic Claude (`claude-haiku-5-5`) |
 | Vector database | MongoDB Atlas Vector Search (768 dims, cosine) |
 | File storage | AWS S3 (public objects under `rag-demo/<name>/`) |
 
@@ -22,6 +22,8 @@ Upload text, PDFs, images, audio and video, then chat with them. Ask a question,
 2. Text and PDFs are split into chunks of about 500 words with 50 words of overlap. Each chunk is embedded as `title: <file> | text: <chunk>`. Images, audio and video are embedded directly from their bytes. WEBP is converted to PNG first, because Gemini embeddings take PNG and JPEG.
 3. The file goes to S3 as `rag-demo/<name>/<random-id>.<ext>`, with its `ContentType` set and no ACL.
 4. One record per embedding goes into MongoDB. File metadata goes into a separate `<collection>_files` collection, which the sidebar reads.
+
+**Image captions.** Each image is also described by Claude (`claude-haiku-5-5`) in one or two sentences, covering subjects, their state (on/off), setting, colors and readable text. The caption is embedded as text and stored as an extra record pointing at the same image, so descriptive questions like "a lamp that is switched on" match even when the pixel embedding scores low. Images are downscaled to 1024 px before captioning. Captioning is best-effort: if it fails, the image is still indexed. Images uploaded before captioning existed are captioned when the server starts.
 
 The file is embedded before it is uploaded. That way a Gemini failure never leaves an orphan object in S3, which matters because the S3 key can't delete.
 

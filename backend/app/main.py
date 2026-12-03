@@ -1,5 +1,6 @@
 import logging
 import threading
+import urllib.request
 import uuid
 from datetime import datetime, timezone
 
@@ -42,6 +43,12 @@ def _ensure_indexes() -> None:
             log.info("Stored baselines for %d items", n)
     except Exception as e:  # search falls back to fixed cutoffs for items without one
         log.warning("Could not backfill baselines: %s", e)
+    try:
+        n = _backfill_captions()
+        if n:
+            log.info("Captioned %d existing images", n)
+    except Exception as e:
+        log.warning("Could not backfill captions: %s", e)
 
 
 @app.on_event("startup")
@@ -107,6 +114,30 @@ def upload(files: list[UploadFile] = File(...)):
     return {"results": results}
 
 
+def _store_caption(meta: dict, caption: str) -> None:
+    """Index an image caption as a text record pointing at the same file (idempotent)."""
+    vec = embeddings.embed_documents([caption], title="none")[0]
+    doc = {k: meta[k] for k in ("file_id", "kind", "filename", "url", "content_type", "created_at")}
+    doc.update(modality="caption", chunk_index=1, text=caption, page_start=None, page_end=None, embedding=vec,
+               baseline=embeddings.baseline(vec), baseline_v=embeddings.REF_VERSION)
+    db.items.update_one({"file_id": meta["file_id"], "modality": "caption"}, {"$set": doc}, upsert=True)
+
+
+def _backfill_captions() -> int:
+    """Caption images uploaded before captioning existed."""
+    n = 0
+    for f in db.files.find({"kind": "image", "caption": {"$exists": False}}):
+        data = urllib.request.urlopen(f["url"], timeout=60).read()
+        caption = llm.caption(data)
+        if not caption:
+            continue
+        _store_caption(f, caption)
+        db.items.update_one({"file_id": f["file_id"], "modality": "image"}, {"$set": {"caption": caption}})
+        db.files.update_one({"file_id": f["file_id"]}, {"$set": {"caption": caption}})
+        n += 1
+    return n
+
+
 def _ingest(filename: str, data: bytes) -> dict:
     vf = validate(filename, data)
     count = db.files.count_documents({"kind": vf.kind})
@@ -121,6 +152,8 @@ def _ingest(filename: str, data: bytes) -> dict:
     else:
         chunks = [Chunk(text="")]
         vectors = [embeddings.embed_media(vf.data, vf.content_type)]
+    # Images also get a Claude caption, indexed as text, so descriptive questions match too.
+    caption = llm.caption(vf.data) if vf.kind == "image" else None
 
     key, url = storage.upload(vf.data, vf.ext, vf.content_type)
     file_id = uuid.uuid4().hex
@@ -131,12 +164,18 @@ def _ingest(filename: str, data: bytes) -> dict:
     }
     db.items.insert_many([
         {**meta, "chunk_index": i, "text": c.text, "page_start": c.page_start, "page_end": c.page_end, "embedding": v,
-         "baseline": embeddings.baseline(v), "baseline_v": embeddings.REF_VERSION}
+         "baseline": embeddings.baseline(v), "baseline_v": embeddings.REF_VERSION,
+         **({"caption": caption} if caption else {})}
         for i, (c, v) in enumerate(zip(chunks, vectors))
     ])
+    if caption:
+        try:
+            _store_caption(meta, caption)
+        except Exception as e:  # the image itself is indexed; the caption is a bonus
+            log.warning("Could not index caption for %s: %s", filename, e)
     file_doc = {
         **meta, "s3_key": key, "size": len(vf.data), "chunks": len(chunks),
-        "pages": vf.pages, "duration": vf.duration,
+        "pages": vf.pages, "duration": vf.duration, **({"caption": caption} if caption else {}),
     }
     db.files.insert_one(dict(file_doc))
     file_doc["created_at"] = now.isoformat()
@@ -203,6 +242,9 @@ def _relevant(h: dict, query_modality: str, by_file: bool) -> bool:
     # high they score against everything. Fall back to fixed cutoffs without one.
     if not by_file and h.get("baseline") is not None:
         return h["score"] - h["baseline"] >= LIFT_CUTOFF
+    if h["modality"] == "caption":
+        # Captions are text: useful when the attachment is a document, noise for media attachments.
+        return query_modality == "text" and h["score"] >= _cutoff("text", "text", by_file)
     return h["score"] >= _cutoff(query_modality, h["modality"], by_file)
 
 
@@ -212,8 +254,12 @@ def _search(vectors: list[list[float]], query_modality: str, by_file: bool) -> l
         for h in db.vector_search(v, limit=40):
             if not _relevant(h, query_modality, by_file):
                 continue
+            if h["modality"] == "caption":  # a caption match is a match on its image
+                h.update(modality="image", caption=h["text"], text="", chunk_index=0)
             # Text: one entry per chunk. Media: one entry per file.
             key = (h["file_id"], h["chunk_index"]) if h["modality"] == "text" else (h["file_id"],)
+            if key in best and not h.get("caption"):
+                h["caption"] = best[key].get("caption")
             if key not in best or h["score"] > best[key]["score"]:
                 h.pop("_id", None)
                 h["created_at"] = h["created_at"].isoformat()
