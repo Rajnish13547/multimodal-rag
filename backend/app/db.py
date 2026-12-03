@@ -63,3 +63,12 @@ def vector_search(vector: list[float], limit: int = 30, exclude_file: str | None
         return list(items.aggregate(pipeline))
     except OperationFailure as e:
         raise RuntimeError(f"Vector search failed: {e.details.get('errmsg', e)}") from e
+
+
+def backfill_baselines(baseline_fn, version: int) -> int:
+    """Store a baseline score on items that don't have one for the current reference set."""
+    n = 0
+    for doc in items.find({"baseline_v": {"$ne": version}}, {"embedding": 1}):
+        items.update_one({"_id": doc["_id"]}, {"$set": {"baseline": baseline_fn(doc["embedding"]), "baseline_v": version}})
+        n += 1
+    return n

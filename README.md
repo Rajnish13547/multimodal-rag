@@ -29,11 +29,11 @@ The file is embedded before it is uploaded. That way a Gemini failure never leav
 - **By text:** the question is embedded as `task: search result | query: …` and searched with `$vectorSearch`. Claude answers from the matching text chunks and cites them as [1], [2]. Images, audio and video that match are shown as thumbnails and players.
 - **By file:** the attached file is embedded the same way as an upload (the first 3 chunks for text and PDFs) and searched. The attached file is not stored.
 
-**Score cutoff.** Atlas returns a cosine score of `(1 + cos) / 2`. A hit is kept only if both of these hold:
-- It is above a per-modality floor. The defaults are text 0.82, image 0.80, audio 0.77 and video 0.80. File-to-file search uses a stricter 0.85 within the same modality and between images and video, since a video is a series of images and those pairs score high.
-- It is within 0.06 of the best hit of its modality.
+**Score cutoff.** Atlas returns a cosine score of `(1 + cos) / 2`. Items differ in how high they score against *everything*: one phone photo scored about 0.70 against unrelated questions, a stock photo about 0.76. So one fixed cutoff either hides real matches or lets unrelated items through.
+- **Text questions:** at upload, each item gets a *baseline*, its average score against 12 fixed, unrelated reference questions. A hit is shown only if it scores at least **0.06 above its own baseline** (`CUTOFF_LIFT`). In testing, relevant matches scored 0.07–0.12 above baseline and unrelated ones at most about 0.05.
+- **File search (attachments):** fixed cutoffs of 0.85 within the same modality and between images and video, plus per-modality floors (text 0.82, image 0.80, audio 0.77, video 0.80). A hit must also be within 0.06 of the best hit of its modality.
 
-These defaults come from measurements on real photos, audio and video: text-to-image and text-to-video matches scored about 0.81–0.85, and unrelated items about 0.78–0.80. You can tune them with environment variables: `CUTOFF_TEXT`, `CUTOFF_IMAGE`, `CUTOFF_AUDIO`, `CUTOFF_VIDEO`, `CUTOFF_SAME_MODALITY` and `CUTOFF_MARGIN`.
+You can tune them with `CUTOFF_LIFT`, `CUTOFF_SAME_MODALITY`, `CUTOFF_TEXT`, `CUTOFF_IMAGE`, `CUTOFF_AUDIO`, `CUTOFF_VIDEO` and `CUTOFF_MARGIN`.
 
 **Retention.** MongoDB TTL indexes delete records 7 days after upload. The S3 objects should expire through the bucket's lifecycle rule, since the course key can't delete.
 

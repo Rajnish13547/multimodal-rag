@@ -5,6 +5,7 @@ Media (images, audio, video) is embedded directly from bytes, with no text prefi
 Vectors at 768 dims come back already normalized.
 """
 import io
+import threading
 
 from google import genai
 from google.genai import types
@@ -50,3 +51,33 @@ def _media_part(data: bytes, mime_type: str) -> types.Part:
 
 def embed_media(data: bytes, mime_type: str) -> list[float]:
     return _embed([types.Content(parts=[_media_part(data, mime_type)])])[0]
+
+
+# ---------- per-item baselines ----------
+# Some items score high against every question, others low. To judge whether a hit is
+# relevant, compare its score with how the same item scores against unrelated questions.
+REF_VERSION = 1  # bump when REF_QUERIES changes so stored baselines get recomputed
+REF_QUERIES = [
+    "what is the capital of France?", "quarterly revenue and profit", "how to bake sourdough bread",
+    "football match final score", "python programming tutorial", "weather forecast for tomorrow",
+    "history of the Roman empire", "how to repair a car engine", "tax filing deadline",
+    "learn to play guitar chords", "election results", "symptoms of the flu",
+]
+_ref_vectors: list[list[float]] | None = None
+_ref_lock = threading.Lock()
+
+
+def _reference_vectors() -> list[list[float]]:
+    global _ref_vectors
+    with _ref_lock:
+        if _ref_vectors is None:
+            contents = [types.Content(parts=[types.Part.from_text(text=f"task: search result | query: {q}")])
+                        for q in REF_QUERIES]
+            _ref_vectors = _embed(contents)
+        return _ref_vectors
+
+
+def baseline(vector: list[float]) -> float:
+    """Mean Atlas-style score, (1 + cos) / 2, of `vector` against the unrelated reference questions."""
+    refs = _reference_vectors()
+    return sum((1 + sum(a * b for a, b in zip(vector, r))) / 2 for r in refs) / len(refs)

@@ -10,7 +10,7 @@ from google.genai import errors as genai_errors
 
 from . import db, embeddings, llm, storage
 from .chunking import Chunk, chunk_pdf, chunk_text
-from .config import (CORS_ORIGINS, LIMITS, MAX_FILES_PER_TYPE, RELATIVE_MARGIN, SAME_MODALITY_CUTOFF,
+from .config import (CORS_ORIGINS, LIFT_CUTOFF, LIMITS, MAX_FILES_PER_TYPE, RELATIVE_MARGIN, SAME_MODALITY_CUTOFF,
                      SCORE_CUTOFFS)
 from .validation import ValidatedFile, ValidationError, validate
 
@@ -36,6 +36,12 @@ def _ensure_indexes() -> None:
         db.ensure_indexes()
     except Exception as e:  # keep serving; requests report their own errors
         log.warning("Could not ensure indexes: %s", e)
+    try:
+        n = db.backfill_baselines(embeddings.baseline, embeddings.REF_VERSION)
+        if n:
+            log.info("Stored baselines for %d items", n)
+    except Exception as e:  # search falls back to fixed cutoffs for items without one
+        log.warning("Could not backfill baselines: %s", e)
 
 
 @app.on_event("startup")
@@ -124,7 +130,8 @@ def _ingest(filename: str, data: bytes) -> dict:
         "url": url, "content_type": vf.content_type, "created_at": now,
     }
     db.items.insert_many([
-        {**meta, "chunk_index": i, "text": c.text, "page_start": c.page_start, "page_end": c.page_end, "embedding": v}
+        {**meta, "chunk_index": i, "text": c.text, "page_start": c.page_start, "page_end": c.page_end, "embedding": v,
+         "baseline": embeddings.baseline(v), "baseline_v": embeddings.REF_VERSION}
         for i, (c, v) in enumerate(zip(chunks, vectors))
     ])
     file_doc = {
@@ -191,11 +198,19 @@ def _cutoff(query_modality: str, hit_modality: str, by_file: bool) -> float:
     return SCORE_CUTOFFS[hit_modality]
 
 
+def _relevant(h: dict, query_modality: str, by_file: bool) -> bool:
+    # Text questions: compare with the item's own baseline, since items differ in how
+    # high they score against everything. Fall back to fixed cutoffs without one.
+    if not by_file and h.get("baseline") is not None:
+        return h["score"] - h["baseline"] >= LIFT_CUTOFF
+    return h["score"] >= _cutoff(query_modality, h["modality"], by_file)
+
+
 def _search(vectors: list[list[float]], query_modality: str, by_file: bool) -> list[dict]:
     best: dict[tuple, dict] = {}
     for v in vectors:
         for h in db.vector_search(v, limit=40):
-            if h["score"] < _cutoff(query_modality, h["modality"], by_file):
+            if not _relevant(h, query_modality, by_file):
                 continue
             # Text: one entry per chunk. Media: one entry per file.
             key = (h["file_id"], h["chunk_index"]) if h["modality"] == "text" else (h["file_id"],)
@@ -203,8 +218,12 @@ def _search(vectors: list[list[float]], query_modality: str, by_file: bool) -> l
                 h.pop("_id", None)
                 h["created_at"] = h["created_at"].isoformat()
                 h["score"] = round(h["score"], 4)
+                h.pop("baseline", None)
+                h.pop("baseline_v", None)
                 best[key] = h
     hits = sorted(best.values(), key=lambda h: h["score"], reverse=True)
+    if not by_file:
+        return hits
     top: dict[str, float] = {}
     for h in hits:
         top.setdefault(h["modality"], h["score"])
