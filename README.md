@@ -2,7 +2,7 @@
 
 Upload text, PDFs, images, audio and video, then chat with them. Ask a question, or attach a file, and the app returns the matching or similar items. Claude writes an answer from the matching text.
 
-**Deployed URL:** _add after deploying_
+**Deployed URL:** https://multimodal-rag-nu.vercel.app (backend: https://multimodal-rag-api-fbnk.onrender.com — the free Render instance sleeps when idle, so the first request can take ~50 s)
 
 ## Stack
 
