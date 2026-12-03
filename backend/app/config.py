@@ -22,7 +22,8 @@ CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-haiku-5-5")
 EMBED_MODEL = "gemini-embedding-2"
 EMBED_DIM = 768
 
-CORS_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
+# Browsers send the origin without a trailing slash, so strip any from the setting.
+CORS_ORIGINS = [o.strip().rstrip("/") for o in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
 
 # Files (and their embeddings) expire after 7 days.
 RETENTION_SECONDS = 7 * 24 * 3600
