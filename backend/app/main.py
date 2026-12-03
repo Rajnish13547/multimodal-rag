@@ -229,6 +229,7 @@ def chat(message: str = Form(""), file: UploadFile | None = File(None)):
 
 
 VISUAL = {"image", "video"}
+EXACT_MATCH = 0.99
 
 
 def _cutoff(query_modality: str, hit_modality: str, by_file: bool) -> float:
@@ -270,7 +271,10 @@ def _search(vectors: list[list[float]], query_modality: str, by_file: bool) -> l
     hits = sorted(best.values(), key=lambda h: h["score"], reverse=True)
     if not by_file:
         return hits
+    # Margin from the best hit per modality, ignoring exact copies of the attachment (score ~1.0),
+    # so an identical file doesn't push near-duplicates (e.g. a black-and-white version) out.
     top: dict[str, float] = {}
     for h in hits:
-        top.setdefault(h["modality"], h["score"])
-    return [h for h in hits if h["score"] >= top[h["modality"]] - RELATIVE_MARGIN]
+        if h["score"] < EXACT_MATCH:
+            top.setdefault(h["modality"], h["score"])
+    return [h for h in hits if h["score"] >= EXACT_MATCH or h["score"] >= top[h["modality"]] - RELATIVE_MARGIN]

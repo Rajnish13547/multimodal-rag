@@ -68,7 +68,7 @@ SCORE_CUTOFFS = {
 }
 # File->file search within the same modality, or between images and video (a video is a
 # series of images, so those pairs score high), uses a stricter cutoff.
-SAME_MODALITY_CUTOFF = float(os.getenv("CUTOFF_SAME_MODALITY", "0.85"))
+SAME_MODALITY_CUTOFF = float(os.getenv("CUTOFF_SAME_MODALITY", "0.87"))
 # Text questions: a hit must score at least this much above the item's own baseline
 # (its mean score against unrelated reference questions). Measured: relevant matches
 # lifted 0.07-0.12, unrelated ones at most ~0.05.

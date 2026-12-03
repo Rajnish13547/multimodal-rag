@@ -33,7 +33,7 @@ The file is embedded before it is uploaded. That way a Gemini failure never leav
 
 **Score cutoff.** Atlas returns a cosine score of `(1 + cos) / 2`. Items differ in how high they score against *everything*: one phone photo scored about 0.70 against unrelated questions, a stock photo about 0.76. So one fixed cutoff either hides real matches or lets unrelated items through.
 - **Text questions:** at upload, each item gets a *baseline*, its average score against 12 fixed, unrelated reference questions. A hit is shown only if it scores at least **0.06 above its own baseline** (`CUTOFF_LIFT`). In testing, relevant matches scored 0.07–0.12 above baseline and unrelated ones at most about 0.05.
-- **File search (attachments):** fixed cutoffs of 0.85 within the same modality and between images and video, plus per-modality floors (text 0.82, image 0.80, audio 0.77, video 0.80). A hit must also be within 0.06 of the best hit of its modality.
+- **File search (attachments):** fixed cutoffs of 0.87 within the same modality and between images and video, plus per-modality floors (text 0.82, image 0.80, audio 0.77, video 0.80). A hit must also be within 0.06 of the best non-identical hit of its modality, so an exact copy of the attachment doesn't crowd out near-duplicates such as a black-and-white version.
 
 You can tune them with `CUTOFF_LIFT`, `CUTOFF_SAME_MODALITY`, `CUTOFF_TEXT`, `CUTOFF_IMAGE`, `CUTOFF_AUDIO`, `CUTOFF_VIDEO` and `CUTOFF_MARGIN`.
 
