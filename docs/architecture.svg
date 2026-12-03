@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" width="1100" height="600" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a4a46"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2f5bea"/>
+    </marker>
+  </defs>
+
+  <rect width="1100" height="600" fill="#ffffff"/>
+
+  <!-- Browser -->
+  <rect x="30" y="200" width="210" height="150" rx="14" fill="#eaf0fe" stroke="#2f5bea" stroke-width="1.5"/>
+  <text x="135" y="238" text-anchor="middle" font-size="19" font-weight="700" fill="#1c1c1a">Browser</text>
+  <text x="135" y="266" text-anchor="middle" font-size="14" fill="#1c1c1a">React app (Vite)</text>
+  <text x="135" y="290" text-anchor="middle" font-size="13" fill="#6b6b65">Hosted on Vercel</text>
+  <text x="135" y="320" text-anchor="middle" font-size="12" fill="#6b6b65">library · chat · attach</text>
+
+  <!-- Backend -->
+  <rect x="330" y="110" width="340" height="340" rx="14" fill="#1f2433" stroke="#1f2433"/>
+  <text x="500" y="148" text-anchor="middle" font-size="19" font-weight="700" fill="#ffffff">FastAPI backend</text>
+  <text x="500" y="172" text-anchor="middle" font-size="13" fill="#b9bfd3">Python 3.12 · Render (Oregon, US)</text>
+  <g font-size="13.5" fill="#e8eaf2">
+    <rect x="350" y="192" width="300" height="34" rx="8" fill="#2b3245"/>
+    <text x="364" y="214"><tspan font-weight="700" fill="#8fb0ff">1</tspan>  Validate type, size, pages, duration</text>
+    <rect x="350" y="234" width="300" height="34" rx="8" fill="#2b3245"/>
+    <text x="364" y="256"><tspan font-weight="700" fill="#8fb0ff">2</tspan>  Chunk text / PDF (500 words, 50 overlap)</text>
+    <rect x="350" y="276" width="300" height="34" rx="8" fill="#2b3245"/>
+    <text x="364" y="298"><tspan font-weight="700" fill="#8fb0ff">3</tspan>  Embed (Gemini), caption images (Claude)</text>
+    <rect x="350" y="318" width="300" height="34" rx="8" fill="#2b3245"/>
+    <text x="364" y="340"><tspan font-weight="700" fill="#8fb0ff">4</tspan>  Store file (S3) and vectors (Atlas)</text>
+    <rect x="350" y="360" width="300" height="34" rx="8" fill="#2b3245"/>
+    <text x="364" y="382"><tspan font-weight="700" fill="#8fb0ff">5</tspan>  Search: $vectorSearch + score cutoff</text>
+    <rect x="350" y="402" width="300" height="34" rx="8" fill="#2b3245"/>
+    <text x="364" y="424"><tspan font-weight="700" fill="#8fb0ff">6</tspan>  Answer from matching text (Claude)</text>
+  </g>
+
+  <!-- Services -->
+  <g>
+    <rect x="790" y="30" width="280" height="96" rx="12" fill="#f6f6f3" stroke="#d9d9d2"/>
+    <rect x="790" y="30" width="7" height="96" rx="3" fill="#1a73e8"/>
+    <text x="812" y="62" font-size="16.5" font-weight="700" fill="#1c1c1a">Google Gemini API</text>
+    <text x="812" y="86" font-size="13" fill="#4a4a46">gemini-embedding-2</text>
+    <text x="812" y="106" font-size="13" fill="#6b6b65">768-dim vectors, all 5 file types</text>
+
+    <rect x="790" y="160" width="280" height="96" rx="12" fill="#f6f6f3" stroke="#d9d9d2"/>
+    <rect x="790" y="160" width="7" height="96" rx="3" fill="#d97757"/>
+    <text x="812" y="192" font-size="16.5" font-weight="700" fill="#1c1c1a">Anthropic Claude</text>
+    <text x="812" y="216" font-size="13" fill="#4a4a46">claude-haiku-5-5</text>
+    <text x="812" y="236" font-size="13" fill="#6b6b65">chat answers, image captions</text>
+
+    <rect x="790" y="290" width="280" height="96" rx="12" fill="#f6f6f3" stroke="#d9d9d2"/>
+    <rect x="790" y="290" width="7" height="96" rx="3" fill="#00a35c"/>
+    <text x="812" y="322" font-size="16.5" font-weight="700" fill="#1c1c1a">MongoDB Atlas</text>
+    <text x="812" y="346" font-size="13" fill="#4a4a46">Vector Search index (768, cosine)</text>
+    <text x="812" y="366" font-size="13" fill="#6b6b65">vectors + file metadata, TTL 7 days</text>
+
+    <rect x="790" y="420" width="280" height="96" rx="12" fill="#f6f6f3" stroke="#d9d9d2"/>
+    <rect x="790" y="420" width="7" height="96" rx="3" fill="#ff9900"/>
+    <text x="812" y="452" font-size="16.5" font-weight="700" fill="#1c1c1a">AWS S3</text>
+    <text x="812" y="476" font-size="13" fill="#4a4a46">rag-demo/&lt;name&gt;/&lt;id&gt;.&lt;ext&gt;</text>
+    <text x="812" y="496" font-size="13" fill="#6b6b65">original files, public URLs</text>
+  </g>
+
+  <!-- Browser <-> backend -->
+  <line x1="240" y1="250" x2="326" y2="250" stroke="#4a4a46" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="326" y1="300" x2="244" y2="300" stroke="#4a4a46" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="284" y="236" text-anchor="middle" font-size="11.5" fill="#4a4a46">upload / chat</text>
+  <text x="284" y="320" text-anchor="middle" font-size="11.5" fill="#4a4a46">JSON results</text>
+
+  <!-- Backend -> services -->
+  <g stroke="#4a4a46" stroke-width="2" fill="none">
+    <path d="M670,200 C730,200 730,78 786,78" marker-end="url(#arrow)"/>
+    <path d="M670,250 C730,250 730,208 786,208" marker-end="url(#arrow)"/>
+    <path d="M670,330 L786,338" marker-end="url(#arrow)"/>
+    <path d="M670,400 C730,400 730,468 786,468" marker-end="url(#arrow)"/>
+  </g>
+  <g font-size="11.5" fill="#4a4a46" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">
+    <text x="756" y="112">embed</text>
+    <text x="742" y="256">answer, caption</text>
+    <text x="728" y="322">store, search</text>
+    <text x="760" y="440">put_object</text>
+  </g>
+
+  <!-- Browser loads media straight from S3 -->
+  <path d="M135,350 L135,560 L930,560 L930,520" fill="none" stroke="#2f5bea" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#arrow-blue)"/>
+  <text x="532" y="582" text-anchor="middle" font-size="12.5" fill="#2f5bea">Browser loads images, audio and video directly from their public S3 URLs (&lt;img&gt;, &lt;audio&gt;, &lt;video&gt;)</text>
+</svg>
