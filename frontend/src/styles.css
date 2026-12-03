@@ -27,8 +27,9 @@
   -webkit-font-smoothing: antialiased;
 }
 
+/* Dark theme: chosen explicitly, or "system" while the OS is in dark mode. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #141413;
     --panel: #1d1d1b;
     --panel-2: #222220;
@@ -52,6 +53,35 @@
     --shadow: none;
   }
 }
+
+:root[data-theme="dark"] {
+  --bg: #141413;
+  --panel: #1d1d1b;
+  --panel-2: #222220;
+  --text: #ececea;
+  --muted: #9c9c95;
+  --border: #31312d;
+  --accent: #7393ff;
+  --accent-soft: #232b45;
+  --accent-text: #0d0d0c;
+  --error-bg: #3a1c1c;
+  --error-text: #ff9c9c;
+  --ok-bg: #19301f;
+  --ok-text: #8fdca4;
+  --info-bg: #1e2740;
+  --info-text: #a9bdff;
+  --user-bg: #232b45;
+  --k-text: #9c9c95;
+  --k-pdf: #ff7b70;
+  --k-audio: #5fd39c;
+  --k-video: #c39bff;
+  --shadow: none;
+}
+
+/* Native controls (scrollbars, audio/video players) follow the theme too. */
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
@@ -102,6 +132,7 @@ code { font-size: 0.9em; background: var(--panel-2); border: 1px solid var(--bor
 .btn.primary:hover { filter: brightness(1.05); }
 .btn.ghost { background: transparent; }
 .btn.icon { padding: 8px 10px; }
+.theme-toggle { min-width: 40px; justify-content: center; }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .link.inline { font-size: inherit; display: inline; }
 .link { background: none; border: none; color: var(--accent); cursor: pointer; font: inherit; padding: 0; align-self: flex-start; font-size: 0.85rem; }

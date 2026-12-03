@@ -5,6 +5,34 @@ import { ACCEPT, LIMITS, MAX_FILES_PER_TYPE, checkFile, kindOf } from "./limits.
 const GITHUB_URL = "https://github.com/Rajnish13547/multimodal-rag";
 const KIND_LABEL = { image: "Images", text: "Text", pdf: "PDFs", audio: "Audio", video: "Video" };
 const ORDER = ["image", "text", "pdf", "audio", "video"];
+const THEMES = ["system", "light", "dark"];
+const THEME_LABEL = { system: "System theme", light: "Light theme", dark: "Dark theme" };
+
+// "system" follows the OS; "light"/"dark" are saved in localStorage (best-effort).
+function useTheme() {
+  const [theme, setTheme] = useState(() => {
+    try {
+      const t = localStorage.getItem("theme");
+      return THEMES.includes(t) ? t : "system";
+    } catch {
+      return "system";
+    }
+  });
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === "system") delete root.dataset.theme;
+    else root.dataset.theme = theme;
+    try {
+      if (theme === "system") localStorage.removeItem("theme");
+      else localStorage.setItem("theme", theme);
+    } catch {
+      /* storage unavailable: the choice lasts for this visit only */
+    }
+  }, [theme]);
+  const cycle = () => setTheme((t) => THEMES[(THEMES.indexOf(t) + 1) % THEMES.length]);
+  return [theme, cycle];
+}
+
 const EXAMPLES = ["Show me cats", "A cup of coffee", "How do plants make food?", "Rocket launch"];
 
 export default function App() {
@@ -20,6 +48,7 @@ export default function App() {
   const [sending, setSending] = useState(false);
   const [slow, setSlow] = useState(false);
   const [helpTab, setHelpTab] = useState(null); // null | "use" | "how"
+  const [theme, cycleTheme] = useTheme();
   const uploadRef = useRef(null);
   const attachRef = useRef(null);
   const endRef = useRef(null);
@@ -149,6 +178,14 @@ export default function App() {
           </button>
           <button className="btn ghost hide-sm" onClick={() => setHelpTab("how")}>
             How it works
+          </button>
+          <button
+            className="btn ghost theme-toggle"
+            onClick={cycleTheme}
+            title={`${THEME_LABEL[theme]}. Click to switch.`}
+            aria-label={`${THEME_LABEL[theme]}. Click to switch.`}
+          >
+            {theme === "light" ? <SunIcon /> : theme === "dark" ? <MoonIcon /> : <MonitorIcon />}
           </button>
           <a className="btn ghost" href={GITHUB_URL} target="_blank" rel="noreferrer">
             <GitHubIcon /> <span className="hide-sm">GitHub</span>
@@ -641,5 +678,25 @@ const HelpIcon = () => (
   <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <circle cx="12" cy="12" r="9" />
     <path d="M9.5 9.5a2.5 2.5 0 014.6 1.3c0 1.7-2.1 2.2-2.1 3.7M12 17.5h.01" />
+  </svg>
+);
+
+const SunIcon = () => (
+  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4" />
+  </svg>
+);
+
+const MoonIcon = () => (
+  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+    <path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" />
+  </svg>
+);
+
+const MonitorIcon = () => (
+  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="4" width="18" height="12" rx="2" />
+    <path d="M8 20h8M12 16v4" />
   </svg>
 );
