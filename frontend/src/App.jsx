@@ -40,7 +40,8 @@ export default function App() {
   }, [refresh]);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
+    // Only once there's a conversation; on load this would scroll phones past the header.
+    if (messages.length || sending) endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [messages, sending]);
 
   // The free backend sleeps when idle; say so if a request takes a while.
