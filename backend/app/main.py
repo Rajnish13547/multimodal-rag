@@ -182,8 +182,11 @@ def chat(message: str = Form(""), file: UploadFile | None = File(None)):
     return {"answer": answer, "text": text_hits, "media": media_hits}
 
 
+VISUAL = {"image", "video"}
+
+
 def _cutoff(query_modality: str, hit_modality: str, by_file: bool) -> float:
-    if by_file and query_modality == hit_modality:
+    if by_file and (query_modality == hit_modality or {query_modality, hit_modality} <= VISUAL):
         return SAME_MODALITY_CUTOFF
     return SCORE_CUTOFFS[hit_modality]
 

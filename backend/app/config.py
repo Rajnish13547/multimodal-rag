@@ -58,14 +58,16 @@ CONTENT_TYPES = {
 
 # Similarity cutoffs (Atlas cosine score = (1 + cos) / 2), per kind of match.
 # Cross-modal matches (text query -> image) score lower than same-modality ones.
-# Measured with gemini-embedding-2: related pairs scored ~0.78-0.86, unrelated ~0.70-0.79.
+# Measured with gemini-embedding-2 on real photos: text->image/video matches ~0.81-0.85,
+# unrelated ones ~0.78-0.80; text->text unrelated ~0.79.
 SCORE_CUTOFFS = {
     "text": float(os.getenv("CUTOFF_TEXT", "0.82")),
-    "image": float(os.getenv("CUTOFF_IMAGE", "0.78")),
+    "image": float(os.getenv("CUTOFF_IMAGE", "0.80")),
     "audio": float(os.getenv("CUTOFF_AUDIO", "0.77")),
-    "video": float(os.getenv("CUTOFF_VIDEO", "0.77")),
+    "video": float(os.getenv("CUTOFF_VIDEO", "0.80")),
 }
-# Same-modality file->file search (e.g. image -> image) uses a stricter cutoff.
+# File->file search within the same modality, or between images and video (a video is a
+# series of images, so those pairs score high), uses a stricter cutoff.
 SAME_MODALITY_CUTOFF = float(os.getenv("CUTOFF_SAME_MODALITY", "0.85"))
 # A hit must also be within this margin of the best hit of its modality.
 RELATIVE_MARGIN = float(os.getenv("CUTOFF_MARGIN", "0.06"))

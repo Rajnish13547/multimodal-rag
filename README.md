@@ -30,10 +30,10 @@ The file is embedded before it is uploaded. That way a Gemini failure never leav
 - **By file:** the attached file is embedded the same way as an upload (the first 3 chunks for text and PDFs) and searched. The attached file is not stored.
 
 **Score cutoff.** Atlas returns a cosine score of `(1 + cos) / 2`. A hit is kept only if both of these hold:
-- It is above a per-modality floor. The defaults are text 0.82, image 0.78, audio 0.77 and video 0.77, or 0.85 for file-to-file search within the same modality.
+- It is above a per-modality floor. The defaults are text 0.82, image 0.80, audio 0.77 and video 0.80. File-to-file search uses a stricter 0.85 within the same modality and between images and video, since a video is a series of images and those pairs score high.
 - It is within 0.06 of the best hit of its modality.
 
-These defaults come from measurements in which related pairs scored about 0.78–0.86 and unrelated pairs about 0.70–0.79. You can tune them with environment variables: `CUTOFF_TEXT`, `CUTOFF_IMAGE`, `CUTOFF_AUDIO`, `CUTOFF_VIDEO`, `CUTOFF_SAME_MODALITY` and `CUTOFF_MARGIN`.
+These defaults come from measurements on real photos, audio and video: text-to-image and text-to-video matches scored about 0.81–0.85, and unrelated items about 0.78–0.80. You can tune them with environment variables: `CUTOFF_TEXT`, `CUTOFF_IMAGE`, `CUTOFF_AUDIO`, `CUTOFF_VIDEO`, `CUTOFF_SAME_MODALITY` and `CUTOFF_MARGIN`.
 
 **Retention.** MongoDB TTL indexes delete records 7 days after upload. The S3 objects should expire through the bucket's lifecycle rule, since the course key can't delete.
 
