@@ -108,6 +108,10 @@ npm run dev                 # http://localhost:5173, proxies /api to :8000
   - MongoDB Atlas → Network Access must allow `0.0.0.0/0`, because free hosts have no fixed IP.
 - **Frontend** (Vercel or Netlify): root `frontend/`, build `npm run build`, output `dist/`, with `VITE_API_URL` set to the backend URL. Add the frontend URL to the backend's `CORS_ORIGINS`. Changing `VITE_API_URL` needs a redeploy, because Vite reads it at build time.
 
+## Sample data
+
+[`samples/`](samples/) has 17 files covering every type (text, PDF, image, audio, video), plus over-limit files to test the rejections. Uploaded files are deleted after 7 days, so re-upload the samples whenever the library is empty. [`samples/README.md`](samples/README.md) has questions to try and a one-line command that uploads everything.
+
 ## Keeping keys out of the repo
 
 `.env` is in `.gitignore`. Run `git status` before every commit and make sure no `.env` file is staged. To check the whole history:
