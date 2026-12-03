@@ -137,6 +137,12 @@ code { font-size: 0.9em; background: var(--panel-2); border: 1px solid var(--bor
 .dropzone.busy { cursor: progress; opacity: 0.8; }
 .dropzone:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+.limits { border: 1px solid var(--border); border-radius: 10px; background: var(--panel-2); font-size: 0.8rem; }
+.limits summary { cursor: pointer; padding: 8px 12px; font-weight: 600; font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+.limits summary::-webkit-details-marker { display: none; }
+.limits summary::after { content: "▾"; font-size: 0.9rem; transition: transform 0.15s; }
+.limits:not([open]) summary::after { transform: rotate(-90deg); }
+.limits ul { margin: 0; padding: 0 12px 10px 28px; color: var(--muted); line-height: 1.65; }
 .file-groups { display: flex; flex-direction: column; gap: 18px; flex: 1; }
 .file-groups h3 { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; color: var(--muted); font-weight: 600; }
 .thumb-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }

@@ -179,6 +179,15 @@ export default function App() {
             <span className="muted">Drop here or click · TXT, PDF, PNG, JPG, WEBP, MP3, WAV, MP4</span>
           </div>
           <input ref={uploadRef} type="file" multiple accept={ACCEPT} hidden onChange={onPick} />
+          <details className="limits" open>
+            <summary>Limits</summary>
+            <ul>
+              {Object.values(LIMITS).map((l) => (
+                <li key={l.label}>{l.label}</li>
+              ))}
+              <li>Max {MAX_FILES_PER_TYPE} files per type</li>
+            </ul>
+          </details>
 
           {notices.length > 0 && (
             <div className="notices">
