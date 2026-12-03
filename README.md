@@ -101,8 +101,10 @@ npm run dev                 # http://localhost:5173, proxies /api to :8000
 
 ## Deploy
 
-- **Backend** (Render, Railway or similar): root `backend/`, build `pip install -r requirements.txt`, start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Set the variables above in the host's dashboard, not in the repo.
-- **Frontend** (Vercel or Netlify): root `frontend/`, build `npm run build`, output `dist/`, with `VITE_API_URL` set to the backend URL. Add the frontend URL to the backend's `CORS_ORIGINS`.
+- **Backend** (Render, Railway or similar): root `backend/`, build `pip install -r requirements.txt`, start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, health check `/api/health`. Set the variables above in the host's dashboard, not in the repo, plus `PYTHON_VERSION=3.12.8`.
+  - Pick a **US region** (e.g. Render Oregon). The Gemini API rejects requests from some server locations with "User location is not supported"; this happened on Render Singapore.
+  - MongoDB Atlas → Network Access must allow `0.0.0.0/0`, because free hosts have no fixed IP.
+- **Frontend** (Vercel or Netlify): root `frontend/`, build `npm run build`, output `dist/`, with `VITE_API_URL` set to the backend URL. Add the frontend URL to the backend's `CORS_ORIGINS`. Changing `VITE_API_URL` needs a redeploy, because Vite reads it at build time.
 
 ## Keeping keys out of the repo
 
