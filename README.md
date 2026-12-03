@@ -335,3 +335,7 @@ Then add the Vercel URL to the backend's `CORS_ORIGINS`. `VITE_API_URL` is read 
 ```bash
 git log -p | grep -iE "AKIA|sk-ant-|AIza|mongodb\+srv://[^<]" || echo "clean"
 ```
+
+## Author
+
+Built by [@Rajnish13547](https://github.com/Rajnish13547). Questions and feedback are welcome through [GitHub issues](https://github.com/Rajnish13547/multimodal-rag/issues).
