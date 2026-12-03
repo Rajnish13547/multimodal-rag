@@ -13,3 +13,8 @@ venv/
 node_modules/
 dist/
 .DS_Store
+
+# assignment / submission documents (kept locally, never committed)
+instructions.md
+*[Ss]ubmission*
+*[Aa]ssignment*

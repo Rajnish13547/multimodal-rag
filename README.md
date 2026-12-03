@@ -254,7 +254,7 @@ frontend/
     limits.js       client-side limit checks (mirrors the backend)
     api.js          fetch helpers for the API
     styles.css
-docs/               architecture diagram, screenshots, submission PDF
+docs/               architecture diagram and screenshots
 samples/            sample files for every type, plus over-limit test files
 ```
 
